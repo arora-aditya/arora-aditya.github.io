@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getReadingData } from '../lib/feeds';
+import staticReading from '../assets/data/reading.json';
+import type { BookItem } from '../types/site';
+
+const data = await getReadingData();
+
+const booksRead: BookItem[] = [...data.reviewed, ...data.read].sort(
+  (a, b) => Number(b.year || 0) - Number(a.year || 0),
+);
+
+const fallbackReadBooks: BookItem[] = (staticReading[0]?.books ?? []).map((b) => ({
+  title: b.title,
+  author: b.author,
+  ...('link' in b && b.link ? { link: b.link } : {}),
+  shelf: 'read' as const,
+}));
+
+function goodreadsSearchUrl(book: BookItem): string {
+  const query = `${book.title} by ${book.author}`.trim();
+  return `https://www.goodreads.com/search?q=${encodeURIComponent(query)}`;
+}
+
+const categories: { id: string; title: string; books: BookItem[]; linkToGoodreads?: boolean }[] = [
+  { id: 'currently-reading', title: 'Currently Reading', books: data.currentlyReading, linkToGoodreads: true },
+  { id: 'books-read', title: 'Books Read', books: booksRead },
+  { id: 'want-to-read', title: 'Want To Read', books: data.wantToRead },
+];
+---
+
+<BaseLayout title="Reading" description="Reading list and book notes by Aditya Arora.">
+  <div
+    class="reading-container"
+    id="reading-root"
+    data-static-read={JSON.stringify(fallbackReadBooks)}
+  >
+    {categories.map((category) =>
+      category.books.length > 0 && (
+        <section class="reading-category" data-category={category.id}>
+          <p class="reading-category-title">{category.title}</p>
+          <div class="reading-category-books">
+            {category.books.map((book) => {
+              const href =
+                book.link ?? (category.linkToGoodreads ? goodreadsSearchUrl(book) : undefined);
+              return (
+                <p class="reading-book">
+                  {href ? (
+                    <a
+                      class="fancy-link"
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >{book.title}</a>
+                  ) : (
+                    <span>{book.title}</span>
+                  )}
+                  {book.author && <span class="book-author"> - {book.author}</span>}
+                </p>
+              );
+            })}
+          </div>
+        </section>
+      )
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .reading-container {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .reading-category {
+    margin-bottom: 2rem;
+  }
+
+  .reading-category-title {
+    font-weight: 500;
+    margin-bottom: 0.45rem;
+  }
+
+  .reading-category-books :global(.reading-book) {
+    margin-bottom: 0.25rem;
+    line-height: 1.5;
+  }
+
+  .reading-category-books :global(.book-author) {
+    color: var(--fg-muted);
+  }
+</style>
+
+<script>
+  import { fetchLiveReadingData, goodreadsSearchUrl } from '../lib/client-feeds';
+  import type { BookItem } from '../types/site';
+
+  function renderCategory(container: HTMLElement, books: BookItem[], linkToGoodreads: boolean) {
+    const frag = document.createDocumentFragment();
+    for (const book of books) {
+      const p = document.createElement('p');
+      p.className = 'reading-book';
+      const href = book.link ?? (linkToGoodreads ? goodreadsSearchUrl(book.title, book.author) : undefined);
+      if (href) {
+        const a = document.createElement('a');
+        a.className = 'fancy-link';
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = book.title;
+        p.append(a);
+      } else {
+        const span = document.createElement('span');
+        span.textContent = book.title;
+        p.append(span);
+      }
+      if (book.author) {
+        const author = document.createElement('span');
+        author.className = 'book-author';
+        author.textContent = ` - ${book.author}`;
+        p.append(author);
+      }
+      frag.append(p);
+    }
+    container.replaceChildren(frag);
+  }
+
+  async function refreshReadingPage() {
+    const root = document.getElementById('reading-root');
+    if (!root) return;
+
+    let staticRead: BookItem[] = [];
+    try {
+      staticRead = JSON.parse(root.dataset.staticRead || '[]');
+    } catch {}
+
+    const live = await fetchLiveReadingData(staticRead);
+    if (!live) return;
+
+    const booksRead = [...live.reviewed, ...live.read].sort(
+      (a, b) => Number(b.year || 0) - Number(a.year || 0),
+    );
+
+    const map: Record<string, { books: BookItem[]; goodreads: boolean }> = {
+      'currently-reading': { books: live.currentlyReading, goodreads: true },
+      'books-read': { books: booksRead, goodreads: false },
+      'want-to-read': { books: live.wantToRead, goodreads: false },
+    };
+
+    for (const [id, entry] of Object.entries(map)) {
+      const section = root.querySelector(`[data-category="${id}"]`);
+      const list = section?.querySelector<HTMLElement>('.reading-category-books');
+      if (section && list) {
+        (section as HTMLElement).hidden = entry.books.length === 0;
+        renderCategory(list, entry.books, entry.goodreads);
+      }
+    }
+  }
+
+  refreshReadingPage();
+  document.addEventListener('astro:page-load', refreshReadingPage);
+</script>

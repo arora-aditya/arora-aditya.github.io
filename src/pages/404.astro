@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404">
+  <div class="not-found">
+    <p class="nf-title">Page not found</p>
+    <p class="nf-body">
+      That route doesn't exist — head back <a class="fancy-link" href="/">home</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .nf-title {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  .nf-body {
+    color: var(--fg-muted);
+  }
+</style>

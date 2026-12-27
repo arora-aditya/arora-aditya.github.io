@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getWritingPosts } from '../lib/feeds';
+
+const posts = await getWritingPosts();
+---
+
+<BaseLayout title="Writing" description="Essays and notes by Aditya Arora.">
+  <div class="writing-container" id="writing-root">
+    {posts.map((post) => (
+      <a
+        class="blog-post"
+        href={post.link}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <p class="blog-title">{post.title}</p>
+        <p class="blog-date">{post.formattedDate}</p>
+        {post.description && <p class="blog-blurb">{post.description}</p>}
+      </a>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .writing-container {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .writing-container :global(.blog-post) {
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 1.35rem;
+    display: block;
+  }
+
+  .writing-container :global(.blog-title) {
+    font-weight: 500;
+    color: var(--fg);
+    transition: color 0.2s ease-out;
+  }
+
+  .writing-container :global(.blog-post:hover .blog-title),
+  .writing-container :global(.blog-post:focus-visible .blog-title) {
+    color: var(--link);
+  }
+
+  .writing-container :global(.blog-date) {
+    font-size: 0.9rem;
+    margin: 0.1rem 0 0.2rem;
+  }
+
+  .writing-container :global(.blog-blurb) {
+    color: var(--blurb);
+    font-size: 0.94rem;
+  }
+</style>
+
+<script>
+  import { fetchLiveWritingPosts } from '../lib/client-feeds';
+
+  async function refreshWritingPage() {
+    const root = document.getElementById('writing-root');
+    if (!root) return;
+    const posts = await fetchLiveWritingPosts();
+    if (!posts || posts.length === 0) return;
+
+    const firstTitle = root.querySelector('.blog-title')?.textContent;
+    if (firstTitle === posts[0].title && root.children.length === posts.length) return;
+
+    const frag = document.createDocumentFragment();
+    for (const post of posts) {
+      const a = document.createElement('a');
+      a.className = 'blog-post';
+      a.href = post.link;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+
+      const title = document.createElement('p');
+      title.className = 'blog-title';
+      title.textContent = post.title;
+      a.append(title);
+
+      const date = document.createElement('p');
+      date.className = 'blog-date';
+      date.textContent = post.formattedDate;
+      a.append(date);
+
+      if (post.description) {
+        const blurb = document.createElement('p');
+        blurb.className = 'blog-blurb';
+        blurb.textContent = post.description;
+        a.append(blurb);
+      }
+      frag.append(a);
+    }
+    root.replaceChildren(frag);
+  }
+
+  refreshWritingPage();
+  document.addEventListener('astro:page-load', refreshWritingPage);
+</script>

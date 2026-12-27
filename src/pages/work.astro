@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { experienceGroups } from '../data/experience';
+import type { BulletSegment, RoleEntry } from '../types/site';
+
+function isSegmentList(point: string | BulletSegment[]): point is BulletSegment[] {
+  return Array.isArray(point);
+}
+---
+
+<BaseLayout title="Work" description="Work experience of Aditya Arora.">
+  <div class="work-container">
+    {experienceGroups.map((company) => (
+      <section class="company-section" id={company.id}>
+        {company.roles.map((role: RoleEntry) => (
+          <div class="job-div" id={role.id}>
+            <p class="job-title">
+              {role.title},{' '}
+              {company.companyWebsite ? (
+                <a
+                  class="fancy-link"
+                  href={company.companyWebsite}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >{company.companyName}</a>
+              ) : (
+                <span>{company.companyName}</span>
+              )}
+            </p>
+            <p class="job-description">
+              {role.timeline}, {role.location}
+            </p>
+            {role.points.map((point) => (
+              <p class="job-point">
+                -{' '}
+                {isSegmentList(point)
+                  ? point.map((seg) =>
+                      seg.href ? (
+                        <a
+                          class="fancy-link"
+                          href={seg.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >{seg.text}</a>
+                      ) : (
+                        seg.text
+                      )
+                    )
+                  : point}
+              </p>
+            ))}
+          </div>
+        ))}
+      </section>
+    ))}
+  </div>
+</BaseLayout>
+
+<style>
+  .work-container {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .company-section {
+    scroll-margin-top: 10vh;
+  }
+
+  .job-div {
+    margin-bottom: 2rem;
+  }
+
+  .job-title {
+    font-weight: 500;
+  }
+
+  .job-description {
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0.5rem 0;
+  }
+
+  .job-point {
+    color: var(--fg-muted);
+    font-size: 0.92rem;
+    margin-bottom: 0.35rem;
+    line-height: 1.5;
+  }
+</style>

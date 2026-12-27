@@ -1,0 +1,101 @@
+---
+import { getImage } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/source-sans-3/300.css';
+import '@fontsource/source-sans-3/400.css';
+import '@fontsource/source-sans-3/500.css';
+import '@fontsource/source-sans-3/600.css';
+import '@fontsource/source-sans-3/700.css';
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import meImg from '../assets/images/me.jpg';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = 'Aditya Arora',
+  description = 'Aditya Arora — AI Uber Tech Lead in Google Cloud FinOps, software engineer, and data scientist based in Canada.',
+} = Astro.props;
+
+const siteBase = Astro.site ?? new URL('https://arora-aditya.com');
+const fullTitle = title === 'Aditya Arora' ? title : `${title} | Aditya Arora`;
+const canonicalURL = new URL(Astro.url.pathname, siteBase);
+const ogImg = await getImage({ src: meImg, width: 600, height: 600, format: 'jpeg' });
+const ogImageURL = new URL(ogImg.src, siteBase);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta id="meta-theme-color" name="theme-color" content="#fcfcfc" />
+
+    <!-- Open Graph / Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+
+    <ClientRouter />
+
+    <!-- Zero-FOUC theme initialization & persistence across View Transitions -->
+    <script is:inline>
+      (function () {
+        function applyTheme() {
+          let theme = 'light';
+          try {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'dark' || saved === 'light') {
+              theme = saved;
+            }
+          } catch {}
+          document.documentElement.setAttribute('data-theme', theme);
+          const meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', theme === 'dark' ? '#191d26' : '#fcfcfc');
+        }
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+      })();
+    </script>
+
+    <!-- Google Analytics 4 (with View Transitions page_view tracking) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-QM6R472DRJ"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag('js', new Date());
+      gtag('config', 'G-QM6R472DRJ', { send_page_view: false });
+      document.addEventListener('astro:page-load', function () {
+        gtag('event', 'page_view', {
+          page_location: window.location.href,
+          page_path: window.location.pathname,
+          page_title: document.title,
+        });
+      });
+    </script>
+  </head>
+  <body>
+    <div class="app-container">
+      <Navbar currentPath={Astro.url.pathname} />
+      <main class="app-content">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>

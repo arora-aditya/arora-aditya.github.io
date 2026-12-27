@@ -1,0 +1,239 @@
+---
+import { experienceGroups } from '../data/experience';
+import dayIcon from '../assets/icons/day.svg';
+import nightIcon from '../assets/icons/night.svg';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+function isActive(href: string, path: string): boolean {
+  const clean = path === '/' ? '/' : path.replace(/\/+$/, '');
+  return clean === href;
+}
+
+const onWork = isActive('/work', currentPath);
+---
+
+<nav class="navbar-container" aria-label="Main navigation">
+  <div class="links-container">
+    <a href="/" class="site-name">Aditya Arora</a>
+
+    <a
+      href="/"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/', currentPath) }]}
+      aria-current={isActive('/', currentPath) ? 'page' : undefined}
+    >
+      About
+    </a>
+
+    <a
+      href="/work"
+      class:list={['fancy-link-nav', 'nav-item', { active: onWork, 'work-active': onWork }]}
+      aria-current={onWork ? 'page' : undefined}
+    >
+      Work
+    </a>
+
+    {onWork && (
+      <div class="work-jump-list" aria-label="Jump to company">
+        {experienceGroups.map((company) => (
+          <a href={`#${company.id}`} class="work-jump-link">
+            {company.companyName}
+          </a>
+        ))}
+      </div>
+    )}
+
+    <a
+      href="/writing"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/writing', currentPath) }]}
+      aria-current={isActive('/writing', currentPath) ? 'page' : undefined}
+    >
+      Writing
+    </a>
+
+    <a
+      href="/reading"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/reading', currentPath) }]}
+      aria-current={isActive('/reading', currentPath) ? 'page' : undefined}
+    >
+      Reading
+    </a>
+
+    <a
+      href="/projects"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/projects', currentPath) }]}
+      aria-current={isActive('/projects', currentPath) ? 'page' : undefined}
+    >
+      Projects
+    </a>
+  </div>
+
+  <div class="theme-wrapper">
+    <button
+      id="theme-toggle"
+      class="theme-btn"
+      type="button"
+      aria-label="Toggle dark mode"
+      title="Toggle light/dark mode"
+    >
+      <img src={nightIcon.src} alt="" class="theme-icon icon-moon" width="20" height="20" />
+      <img src={dayIcon.src} alt="" class="theme-icon icon-sun" width="20" height="20" />
+    </button>
+  </div>
+</nav>
+
+<style>
+  .navbar-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    padding-top: 10vh;
+    padding-left: 10vw;
+    padding-right: 4vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-weight: 500;
+    min-height: 61vh;
+  }
+
+  .links-container {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-name {
+    user-select: none;
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .nav-item {
+    margin-bottom: 1rem;
+    width: fit-content;
+    font-weight: 500;
+  }
+
+  .nav-item.work-active {
+    margin-bottom: 0.35rem;
+  }
+
+  .work-jump-list {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-weight: 300;
+    font-size: 0.9rem;
+    opacity: 0.78;
+    margin-left: 0.55rem;
+    margin-bottom: 1rem;
+    padding-left: 0.85rem;
+    border-left: 1px solid var(--border-line);
+    gap: 0.18rem;
+  }
+
+  .work-jump-link {
+    color: var(--fg);
+    text-decoration: none;
+    transition: color 0.15s ease, opacity 0.15s ease;
+  }
+
+  .work-jump-link:hover {
+    color: var(--link);
+    opacity: 1;
+  }
+
+  .theme-wrapper {
+    margin-top: 2.5rem;
+  }
+
+  .theme-btn {
+    appearance: none;
+    background: transparent;
+    border: none;
+    padding: 0.25rem;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+  }
+
+  .theme-icon {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+
+  .icon-sun {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .icon-moon {
+    display: none;
+  }
+
+  :global(html[data-theme='dark']) .icon-sun {
+    display: block;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .navbar-container {
+      position: static;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-start;
+      min-height: auto;
+      padding: 4vh 5vw 0;
+    }
+
+    .work-jump-list {
+      display: none;
+    }
+
+    .nav-item {
+      margin-bottom: 0.75rem;
+    }
+
+    .nav-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .theme-wrapper {
+      margin-top: 0;
+    }
+
+    .theme-btn {
+      padding: 0.35rem;
+    }
+  }
+</style>
+
+<script>
+  function bindThemeToggle() {
+    const btn = document.getElementById('theme-toggle');
+    if (!btn || btn.dataset.bound === 'true') return;
+    btn.dataset.bound = 'true';
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      const meta = document.getElementById('meta-theme-color');
+      if (meta) meta.setAttribute('content', next === 'dark' ? '#191d26' : '#fcfcfc');
+      try {
+        localStorage.setItem('theme', next);
+      } catch {}
+    });
+  }
+
+  bindThemeToggle();
+  document.addEventListener('astro:after-swap', bindThemeToggle);
+</script>
