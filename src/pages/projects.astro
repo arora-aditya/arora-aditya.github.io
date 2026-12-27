@@ -92,11 +92,22 @@ const allProjects = [...featuredProjects, ...moreProjects];
     background: var(--thumb-bg);
     border: 1px solid var(--thumb-border);
     isolation: isolate;
+    color: inherit;
     text-decoration: none;
   }
 
   .project-thumb:not(.is-art) {
     padding: 0.45rem;
+    background: #f4f6f9;
+  }
+
+  :global(html[data-theme='dark']) .project-thumb:not(.is-art) {
+    background: #eef1f6;
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  :global(html[data-theme='dark']) .project-thumb:not(.is-art) .thumb-img {
+    filter: brightness(0.94);
   }
 
   .thumb-img {

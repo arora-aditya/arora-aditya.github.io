@@ -10,7 +10,12 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-let cachedReadingPromise: Promise<ReadingData | null> | null = null;
+let cachedRawReadingPromise: Promise<{
+  currentlyReading: BookItem[];
+  reviewed: BookItem[];
+  read: BookItem[];
+  wantToRead: BookItem[];
+} | null> | null = null;
 let cachedWritingPromise: Promise<BlogPost[] | null> | null = null;
 
 function cleanText(raw: string | null | undefined): string {
@@ -32,9 +37,9 @@ export function goodreadsSearchUrl(title: string, author: string): string {
   return `https://www.goodreads.com/search?q=${encodeURIComponent(query)}`;
 }
 
-export function fetchLiveReadingData(staticReadBooks: BookItem[]): Promise<ReadingData | null> {
-  if (!cachedReadingPromise) {
-    cachedReadingPromise = (async () => {
+function fetchRawReadingFeed() {
+  if (!cachedRawReadingPromise) {
+    cachedRawReadingPromise = (async () => {
       try {
         const res = await fetch(BOOK_RSS_URL, { cache: 'no-cache' });
         if (!res.ok) return null;
@@ -77,27 +82,40 @@ export function fetchLiveReadingData(staticReadBooks: BookItem[]): Promise<Readi
           }
         }
 
-        for (const entry of staticReadBooks) {
-          const key = entry.title.toLowerCase();
-          if (seen.has(key)) continue;
-          seen.add(key);
-          read.push(entry);
-        }
-
-        const sortedRead = [...read].sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
-        return {
-          currentlyReading,
-          reviewed,
-          read: sortedRead,
-          wantToRead,
-          allCount: currentlyReading.length + reviewed.length + sortedRead.length + wantToRead.length,
-        };
+        return { currentlyReading, reviewed, read, wantToRead };
       } catch {
         return null;
       }
     })();
   }
-  return cachedReadingPromise;
+  return cachedRawReadingPromise;
+}
+
+export async function fetchLiveReadingData(staticReadBooks: BookItem[]): Promise<ReadingData | null> {
+  const raw = await fetchRawReadingFeed();
+  if (!raw) return null;
+
+  const seen = new Set<string>();
+  for (const list of [raw.currentlyReading, raw.reviewed, raw.read, raw.wantToRead]) {
+    for (const book of list) seen.add(book.title.toLowerCase());
+  }
+
+  const mergedRead = [...raw.read];
+  for (const entry of staticReadBooks) {
+    const key = entry.title.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    mergedRead.push(entry);
+  }
+
+  const sortedRead = mergedRead.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+  return {
+    currentlyReading: raw.currentlyReading,
+    reviewed: raw.reviewed,
+    read: sortedRead,
+    wantToRead: raw.wantToRead,
+    allCount: raw.currentlyReading.length + raw.reviewed.length + sortedRead.length + raw.wantToRead.length,
+  };
 }
 
 export function fetchLiveWritingPosts(): Promise<BlogPost[] | null> {

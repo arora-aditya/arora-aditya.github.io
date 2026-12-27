@@ -98,6 +98,5 @@ const posts = await getWritingPosts();
     root.replaceChildren(frag);
   }
 
-  refreshWritingPage();
   document.addEventListener('astro:page-load', refreshWritingPage);
 </script>
