@@ -1,0 +1,158 @@
+/* Classic arora-aditya.com design system — faithful recreation in Astro */
+
+:root {
+  --bg: #fcfcfc;
+  --fg: #111111;
+  --fg-muted: rgba(17, 17, 17, 0.86);
+  --blurb: #767676;
+  --link: #3873f9;
+  --border-line: #dbdbdb;
+  --thumb-bg: #f4f6f9;
+  --thumb-border: #eeeeee;
+  --font-sans: 'Source Sans 3', 'Source Sans Pro', 'Avenir', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html[data-theme='dark'] {
+  --bg: #191d26;
+  --fg: #fbfdff;
+  --fg-muted: rgba(251, 253, 255, 0.88);
+  --blurb: #9aa3b2;
+  --link: #afc7fc;
+  --border-line: #343b4d;
+  --thumb-bg: #222836;
+  --thumb-border: #2c3345;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.55;
+  transition: background 0.2s ease-out, color 0.2s ease-out;
+}
+
+h1,
+h2,
+h3 {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+p {
+  margin-block-start: 0;
+  margin-block-end: 0;
+}
+
+/* Classic two-column layout */
+.app-container {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+}
+
+.app-content {
+  min-height: 95vh;
+  max-width: min(50vw, 720px);
+  width: 100%;
+  margin-left: 30vw;
+  padding-top: 10vh;
+  padding-left: 10vw;
+  padding-bottom: 10vh;
+}
+
+/* Signature FancyLink animated underline sweep */
+a.fancy-link {
+  text-decoration: none;
+  position: relative;
+  color: var(--link);
+  display: inline;
+  transition: color 0.2s ease-out;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0% 96%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.5px;
+  transition: background-size 0.3s ease, color 0.2s ease-out;
+  padding-bottom: 1px;
+}
+
+a.fancy-link:hover,
+a.fancy-link:focus-visible {
+  background-size: 100% 1.5px;
+}
+
+/* Inline-block variant for single-line nav & social links (exact original ::after sweep) */
+a.fancy-link-nav {
+  text-decoration: none;
+  position: relative;
+  color: var(--link);
+  display: inline-block;
+  transition: color 0.2s ease-out;
+}
+
+a.fancy-link-nav::after {
+  content: '';
+  border-bottom: solid transparent 2px;
+  border-radius: 2px;
+  position: absolute;
+  display: block;
+  left: 0;
+  margin: 0 auto;
+  top: 90%;
+  background-color: var(--link);
+  opacity: 0.5;
+  height: 1px;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+a.fancy-link-nav:hover::after,
+a.fancy-link-nav:focus-visible::after {
+  width: 100%;
+}
+
+a.fancy-link-nav.active {
+  color: var(--fg);
+}
+
+a.fancy-link-nav.active::after {
+  background-color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+@media only screen and (max-width: 768px) {
+  .app-container {
+    flex-direction: column;
+  }
+
+  .app-content {
+    max-width: 100%;
+    margin-left: 0;
+    min-height: auto;
+    padding: 4vh 5vw 8vh;
+  }
+}

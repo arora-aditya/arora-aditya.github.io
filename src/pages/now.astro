@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getReadingData } from '../lib/feeds';
+
+const reading = await getReadingData();
+---
+
+<BaseLayout title="Now" description="What Aditya Arora is up to right now.">
+  <div class="now-container">
+    <p class="now-title">What I'm up to now</p>
+    <p class="now-body">
+      Working at <a class="fancy-link" href="https://google.com" target="_blank" rel="noopener noreferrer">Google</a>
+      in Waterloo, ON as AI Uber Tech Lead within Google Cloud FinOps.
+    </p>
+    {reading.currentlyReading.length > 0 && (
+      <div class="now-section">
+        <p class="now-title">Currently reading</p>
+        {reading.currentlyReading.map((book) => (
+          <p class="now-item">
+            - <a
+              class="fancy-link"
+              href={`https://www.goodreads.com/search?q=${encodeURIComponent(`${book.title} by ${book.author}`)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >{book.title}</a> by {book.author}
+          </p>
+        ))}
+      </div>
+    )}
+    <p class="now-body">
+      Listen along on <a class="fancy-link" href="https://open.spotify.com/user/arora_aditya?si=771564e93f4a49af" target="_blank" rel="noopener noreferrer">Spotify</a>,
+      or browse <a class="fancy-link" href="/projects">recent AI projects</a> and <a class="fancy-link" href="/writing">writing</a>.
+    </p>
+  </div>
+</BaseLayout>
+
+<style>
+  .now-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .now-title {
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+  }
+
+  .now-body,
+  .now-item {
+    color: var(--fg-muted);
+  }
+</style>

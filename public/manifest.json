@@ -1,6 +1,6 @@
 {
   "short_name": "Aditya Arora",
-  "name": "Personal Website!",
+  "name": "Aditya Arora",
   "icons": [
     {
       "src": "favicon.png",
@@ -10,6 +10,6 @@
   ],
   "start_url": "/",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#000000"
+  "theme_color": "#fcfcfc",
+  "background_color": "#fcfcfc"
 }

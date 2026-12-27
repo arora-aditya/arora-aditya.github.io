@@ -1,0 +1,185 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import meImg from '../assets/images/me.jpg';
+import { getReadingData } from '../lib/feeds';
+
+const reading = await getReadingData();
+const featuredBook = reading.currentlyReading[0];
+
+const socials = [
+  { label: 'Email', href: 'mailto:me@arora-aditya.com?Subject=Saying%20Hello!', external: false },
+  { label: 'Resume', href: '/files/Resume.pdf', external: true },
+  { label: 'GitHub', href: 'https://github.com/arora-aditya', external: true },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arora-aditya/', external: true },
+];
+
+function goodreadsSearchUrl(title: string, author: string): string {
+  const query = author ? `${title} by ${author}` : title;
+  return `https://www.goodreads.com/search?q=${encodeURIComponent(query)}`;
+}
+---
+
+<BaseLayout title="Aditya Arora">
+  <div class="home-container">
+    <Image
+      src={meImg}
+      alt="Aditya Arora"
+      width={272}
+      height={272}
+      class="my-image"
+      loading="eager"
+      fetchpriority="high"
+    />
+
+    <h1 class="hi-there">Hi there, I'm Aditya.</h1>
+
+    <div class="about-me">
+      <p>
+        I'm a Software Engineer and Data Scientist based in Canada. I'm currently working at
+        <a class="fancy-link" href="https://google.com" target="_blank" rel="noopener noreferrer">Google</a>
+        as AI Uber Tech Lead, leading internal and external AI engineering efforts within Google Cloud
+        FinOps. My past experience has been a mix of full-stack and data science.
+      </p>
+
+      <p>
+        My last 3 internships were at
+        <a class="fancy-link" href="https://wish.com" target="_blank" rel="noopener noreferrer">Wish</a>
+        first as a Software Engineer on the Payments team, and then as a Data Scientist / ML Engineer
+        on the Consumer Data team. Before that I worked for startups in the food-tech and ads space.
+      </p>
+
+      <p>
+        I studied Computer Engineering (AI option) at the University of Waterloo and graduated in
+        mid-2022. At university, I also worked as an Undergraduate Research Assistant under
+        <a
+          class="fancy-link"
+          href="https://uwaterloo.ca/electrical-computer-engineering/about/people/karray"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Prof. Fakhri Karray</a>
+        to bring NLP chatbots to production and under
+        <a
+          class="fancy-link"
+          href="https://uwaterloo.ca/electrical-computer-engineering/about/people/dw2wrig"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Prof. Derek Wright</a>
+        to build a platform for the ECE department to manage accreditation requirements.
+      </p>
+
+      <p>
+        Outside of work I like to
+        <a class="fancy-link" href="/reading">read</a><span id="live-reading-inline">{featuredBook && (
+          <>
+            {' '}(currently reading{' '}
+            <a
+              class="fancy-link"
+              href={goodreadsSearchUrl(featuredBook.title, featuredBook.author)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >{featuredBook.title}</a>{' '}
+            by {featuredBook.author})
+          </>
+        )}</span>,
+        <a class="fancy-link" href="/writing">write</a> and listen to
+        <a
+          class="fancy-link"
+          href="https://open.spotify.com/user/arora_aditya?si=771564e93f4a49af"
+          target="_blank"
+          rel="noopener noreferrer"
+        >music</a>.
+      </p>
+
+      <p>
+        Always happy to chat — feel free to reach out if you want to connect or have any questions!
+      </p>
+    </div>
+
+    <div class="socials-container">
+      {socials.map((s) => (
+        <a
+          class="fancy-link-nav"
+          href={s.href}
+          target={s.external ? '_blank' : undefined}
+          rel={s.external ? 'noopener noreferrer' : undefined}
+        >
+          {s.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .home-container {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .my-image {
+    width: 8.5rem;
+    height: auto;
+    border-radius: 3px;
+    display: block;
+  }
+
+  .hi-there {
+    padding-top: 1.75rem;
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .about-me p {
+    display: block;
+    padding-top: 1rem;
+  }
+
+  .socials-container {
+    max-width: 80%;
+    padding-top: 1.75rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    font-weight: 400;
+  }
+
+  @media only screen and (max-width: 768px) {
+    .home-container {
+      padding-bottom: 2rem;
+    }
+
+    .socials-container {
+      max-width: 100%;
+    }
+  }
+</style>
+
+<script>
+  import { fetchLiveReadingData, goodreadsSearchUrl } from '../lib/client-feeds';
+
+  async function refreshHomeReading() {
+    const slot = document.getElementById('live-reading-inline');
+    if (!slot) return;
+    const data = await fetchLiveReadingData([]);
+    const list = data?.currentlyReading ?? [];
+    if (list.length === 0) return;
+
+    const book = list[Math.floor(Math.random() * list.length)];
+    slot.textContent = '';
+    slot.append(' (currently reading ');
+    const a = document.createElement('a');
+    a.className = 'fancy-link';
+    a.href = goodreadsSearchUrl(book.title, book.author);
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = book.title;
+    slot.append(a);
+    if (book.author) slot.append(` by ${book.author}`);
+    slot.append(')');
+  }
+
+  document.addEventListener('astro:page-load', refreshHomeReading);
+</script>
