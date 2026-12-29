@@ -5,7 +5,7 @@
   "type": "module",
   "homepage": "https://arora-aditya.com",
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
@@ -16,12 +16,12 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource/source-sans-3": "^5.2.5",
-    "astro": "^7.4.7",
-    "fast-xml-parser": "^5.2.0"
+    "@fontsource/source-sans-3": "^6.0.1",
+    "astro": "^7.5.5",
+    "fast-xml-parser": "^5.12.2"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "typescript": "^5.8.2"
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }
