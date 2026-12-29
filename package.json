@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "homepage": "https://arora-aditya.com",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
