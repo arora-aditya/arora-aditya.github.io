@@ -406,10 +406,10 @@
   dependencies:
     tslib "^2.4.0"
 
-"@fontsource/source-sans-3@^6.0.1":
-  version "6.0.1"
-  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-3/-/source-sans-3-6.0.1.tgz#a14505399e5ab9a325eb6ff3fe01075fa0adf05f"
-  integrity sha512-JYDlnwS4eKy1WsbeoRCUgb9eVQF80rf/pGojEVNzzavxFklydgY7liFrEUWye1DhnYk6GYHQR3ysdwyuI9hZFQ==
+"@fontsource/source-sans-pro@^6.0.2":
+  version "6.0.2"
+  resolved "https://registry.yarnpkg.com/@fontsource/source-sans-pro/-/source-sans-pro-6.0.2.tgz#34725fba1dec97367e98fd6d921085d884de9afd"
+  integrity sha512-jnx9mGFfRsYifn1aCCx+uUGUb6kIMclXUnCi4OA9271VPWierzUo+fAqC4IpuDUB5vxvnaEo4RTlAAxTKGSKDg==
 
 "@img/colour@^1.1.0":
   version "1.1.0"

@@ -9,7 +9,7 @@
   --border-line: #dbdbdb;
   --thumb-bg: #f4f6f9;
   --thumb-border: #eeeeee;
-  --font-sans: 'Source Sans 3', 'Source Sans Pro', 'Avenir', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: 'Source Sans Pro', 'Avenir', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 html[data-theme='dark'] {
@@ -46,7 +46,7 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-weight: 400;
+  font-weight: 300;
   line-height: 1.55;
   transition: background 0.2s ease-out, color 0.2s ease-out;
 }
