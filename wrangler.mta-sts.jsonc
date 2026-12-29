@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mta-sts-arora-aditya",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "mta-sts.arora-aditya.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./mta-sts",
+    "not_found_handling": "none"
+  }
+}

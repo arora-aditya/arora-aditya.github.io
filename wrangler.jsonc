@@ -1,0 +1,17 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "arora-aditya",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "arora-aditya.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./build",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

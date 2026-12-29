@@ -10,6 +10,7 @@
 /build
 /.astro
 /dist
+/.wrangler
 
 # misc
 .DS_Store

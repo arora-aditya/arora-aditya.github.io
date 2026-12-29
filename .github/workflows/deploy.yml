@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - dev
+  workflow_dispatch:
+
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
@@ -20,11 +22,14 @@ jobs:
 
       - name: Install and Build
         run: |
-          yarn install --frozen-lockfile || yarn install
+          yarn install --frozen-lockfile
+          yarn run check
           yarn build
 
-      - name: Deploy to Netlify
+      - name: Deploy to Cloudflare Workers
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.DEV_NETLIFY_SITE_ID }}
-        run: npx netlify-cli deploy --dir=build --prod
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          yarn wrangler deploy
+          yarn wrangler deploy --config wrangler.mta-sts.jsonc
