@@ -3,6 +3,7 @@ import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
   site: 'https://arora-aditya.com',
+  trailingSlash: 'always',
   outDir: './build',
   compressHTML: true,
   integrations: [sitemap()],

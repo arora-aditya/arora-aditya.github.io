@@ -10,11 +10,11 @@ interface Props {
 const { currentPath } = Astro.props;
 
 function isActive(href: string, path: string): boolean {
-  const clean = path === '/' ? '/' : path.replace(/\/+$/, '');
-  return clean === href;
+  const normalize = (p: string) => (p === '/' ? '/' : p.replace(/\/+$/, ''));
+  return normalize(path) === normalize(href);
 }
 
-const onWork = isActive('/work', currentPath);
+const onWork = isActive('/work/', currentPath);
 ---
 
 <nav class="navbar-container" aria-label="Main navigation">
@@ -30,7 +30,7 @@ const onWork = isActive('/work', currentPath);
     </a>
 
     <a
-      href="/work"
+      href="/work/"
       class:list={['fancy-link-nav', 'nav-item', { active: onWork, 'work-active': onWork }]}
       aria-current={onWork ? 'page' : undefined}
     >
@@ -48,25 +48,25 @@ const onWork = isActive('/work', currentPath);
     )}
 
     <a
-      href="/writing"
-      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/writing', currentPath) }]}
-      aria-current={isActive('/writing', currentPath) ? 'page' : undefined}
+      href="/writing/"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/writing/', currentPath) }]}
+      aria-current={isActive('/writing/', currentPath) ? 'page' : undefined}
     >
       Writing
     </a>
 
     <a
-      href="/reading"
-      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/reading', currentPath) }]}
-      aria-current={isActive('/reading', currentPath) ? 'page' : undefined}
+      href="/reading/"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/reading/', currentPath) }]}
+      aria-current={isActive('/reading/', currentPath) ? 'page' : undefined}
     >
       Reading
     </a>
 
     <a
-      href="/projects"
-      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/projects', currentPath) }]}
-      aria-current={isActive('/projects', currentPath) ? 'page' : undefined}
+      href="/projects/"
+      class:list={['fancy-link-nav', 'nav-item', { active: isActive('/projects/', currentPath) }]}
+      aria-current={isActive('/projects/', currentPath) ? 'page' : undefined}
     >
       Projects
     </a>
